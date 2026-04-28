@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Samiti Hostel Learn & Earn Tracker</title>
+    <style>
+      :root {
+        --ink: #172033;
+        --muted: #667085;
+        --line: #d8dee8;
+        --bg: #f5f7fb;
+        --panel: #ffffff;
+        --soft: #edf6f4;
+        --brand: #08746f;
+        --brand-dark: #045a56;
+        --accent: #9f3a16;
+        --gold: #b7791f;
+        --good: #157347;
+        --warn: #9a6700;
+        --danger: #b42318;
+        --shadow: 0 14px 34px rgba(23, 32, 51, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          linear-gradient(135deg, rgba(245, 247, 251, 0.92), rgba(245, 247, 251, 0.96)),
+          url("data:image/svg+xml,%3Csvg width='1400' height='900' viewBox='0 0 1400 900' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='1400' height='900' fill='%23F5F7FB'/%3E%3Cpath d='M0 640C178 575 309 690 487 597C651 512 724 351 928 376C1116 399 1201 515 1400 445V900H0V640Z' fill='%23DDEDEA'/%3E%3Cpath d='M0 144C158 210 287 79 463 146C625 208 712 315 895 248C1086 178 1206 79 1400 133V0H0V144Z' fill='%23F0DDC4'/%3E%3Ccircle cx='1116' cy='218' r='74' fill='%23F3BD5E'/%3E%3Cpath d='M171 431H332V739H171V431Z' fill='%23FFFFFF'/%3E%3Cpath d='M204 477H239V513H204V477ZM266 477H301V513H266V477ZM204 546H239V582H204V546ZM266 546H301V582H266V546ZM204 615H239V651H204V615ZM266 615H301V651H266V615Z' fill='%23D8DEE8'/%3E%3Cpath d='M514 389H746V740H514V389Z' fill='%23FFF8EC'/%3E%3Cpath d='M548 447H711V486H548V447ZM548 526H711V565H548V526ZM548 605H711V644H548V605Z' fill='%23E7D1AE'/%3E%3Cpath d='M869 457H1185V740H869V457Z' fill='%23FFFFFF'/%3E%3Cpath d='M907 505H1146V540H907V505ZM907 578H1025V613H907V578ZM1047 578H1146V613H1047V578Z' fill='%23D8DEE8'/%3E%3C/svg%3E")
+            center / cover fixed;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 286px minmax(0, 1fr);
+      }
+
+      .app-shell.locked {
+        display: none;
+      }
+
+      .auth-screen {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .auth-card {
+        width: min(980px, 100%);
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        display: grid;
+        grid-template-columns: minmax(280px, 0.85fr) minmax(320px, 1.15fr);
+        overflow: hidden;
+      }
+
+      .auth-intro {
+        padding: 28px;
+        background: #e2f1ef;
+      }
+
+      .auth-intro h1 {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.1;
+      }
+
+      .auth-intro p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .auth-forms {
+        padding: 24px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .auth-forms.registering .login-panel {
+        display: none;
+      }
+
+      .auth-forms h2 {
+        font-size: 22px;
+      }
+
+      .role-note {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .register-panel {
+        display: none;
+      }
+
+      .register-panel.open {
+        display: block;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 22px 18px;
+        background: rgba(255, 255, 255, 0.95);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow: auto;
+      }
+
+      .brand {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: var(--brand);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 850;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.15;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .nav {
+        display: grid;
+        gap: 7px;
+      }
+
+      .nav button {
+        min-height: 43px;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 12px;
+        text-align: left;
+        font-weight: 700;
+      }
+
+      .nav button svg,
+      .icon-btn svg,
+      .search svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2;
+      }
+
+      .nav button.active {
+        background: #e2f1ef;
+        color: var(--brand-dark);
+      }
+
+      .side-summary {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .metric strong {
+        color: var(--ink);
+      }
+
+      main {
+        padding: 24px;
+        min-width: 0;
+      }
+
+      .topbar {
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 18px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--brand-dark);
+        font-size: 12px;
+        font-weight: 850;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: clamp(26px, 4vw, 42px);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .topbar p {
+        margin: 9px 0 0;
+        color: var(--muted);
+        max-width: 760px;
+        line-height: 1.5;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .search {
+        min-height: 42px;
+        width: min(360px, 100%);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+      }
+
+      .search input {
+        border: 0;
+        outline: 0;
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+      }
+
+      .btn,
+      .icon-btn {
+        min-height: 40px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 750;
+      }
+
+      .btn {
+        padding: 0 14px;
+        background: var(--brand);
+        color: #fff;
+      }
+
+      .btn.secondary {
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+
+      .btn.warn {
+        background: var(--accent);
+      }
+
+      .icon-btn {
+        width: 40px;
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+
+      .view {
+        display: none;
+      }
+
+      .view.active {
+        display: block;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .grid.two {
+        grid-template-columns: minmax(320px, 0.95fr) minmax(380px, 1.05fr);
+      }
+
+      .grid.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .panel,
+      .card {
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .panel h3 {
+        margin: 0 0 14px;
+        font-size: 18px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        padding: 9px 10px;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 82px;
+      }
+
+      .span-2 {
+        grid-column: 1 / -1;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .stat {
+        padding: 16px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 30px;
+        line-height: 1;
+      }
+
+      .student-list,
+      .record-list,
+      .hostel-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .student-card {
+        padding: 14px;
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 8px;
+        background: var(--soft);
+        color: var(--brand-dark);
+        display: grid;
+        place-items: center;
+        font-weight: 850;
+      }
+
+      .card h4 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .meta {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .tag {
+        border-radius: 999px;
+        padding: 4px 9px;
+        background: #eef2f7;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .tag.good {
+        background: #dff3e8;
+        color: var(--good);
+      }
+
+      .tag.warn {
+        background: #fff2cc;
+        color: var(--warn);
+      }
+
+      .tag.danger {
+        background: #ffe3e0;
+        color: var(--danger);
+      }
+
+      .tag.brand {
+        background: #e2f1ef;
+        color: var(--brand-dark);
+      }
+
+      .table-wrap {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+        font-size: 14px;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: #f8fafc;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .room {
+        padding: 14px;
+      }
+
+      .room-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .split-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        margin-top: 14px;
+        flex-wrap: wrap;
+      }
+
+      .mini-btn {
+        min-height: 30px;
+        border-radius: 8px;
+        padding: 0 10px;
+        background: #eef2f7;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .mini-btn.danger {
+        background: #ffe3e0;
+        color: var(--danger);
+      }
+
+      .account-box {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .empty {
+        padding: 20px;
+        color: var(--muted);
+        text-align: center;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 20;
+        max-width: 340px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 8px;
+        padding: 12px 14px;
+        box-shadow: var(--shadow);
+        display: none;
+      }
+
+      .toast.show {
+        display: block;
+      }
+
+      @media (max-width: 1060px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .auth-card {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: static;
+          height: auto;
+        }
+
+        .nav {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .grid.two,
+        .grid.three,
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        main {
+          padding: 16px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .toolbar,
+        .search {
+          width: 100%;
+          justify-content: stretch;
+        }
+
+        .nav,
+        .grid.two,
+        .grid.three,
+        .stats,
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="auth-screen" id="authScreen">
+      <div class="auth-card">
+        <div class="auth-intro">
+          <div class="brand" style="margin-bottom: 24px">
+            <div class="brand-mark">S</div>
+            <div>
+              <h1 style="font-size: 18px">Samiti Hostel Tracker</h1>
+              <p>Learn & Earn initiative</p>
+            </div>
+          </div>
+          <h1>Role-based access for hostel and work tracking.</h1>
+          <p>Students, Learn & Earn department heads, and work providers can register and access only the dashboard meant for their role.</p>
+          <p class="role-note">Demo department head: head@samiti.example / demo123<br />Demo provider: provider@example.com / demo123<br />Demo student: anjali@student.example / demo123</p>
+        </div>
+        <div class="auth-forms" id="authForms">
+          <div class="login-panel">
+            <h2>Login</h2>
+            <form id="loginForm" class="form-grid">
+              <label class="span-2">Email<input id="loginEmail" type="email" required /></label>
+              <label class="span-2">Password<input id="loginPassword" type="password" required /></label>
+              <button class="btn span-2" type="submit">Login</button>
+            </form>
+            <div class="split-actions">
+              <p class="meta">Not registered yet?</p>
+              <button class="btn secondary" id="showRegisterButton" type="button">Create Account</button>
+            </div>
+          </div>
+          <div class="register-panel" id="registerPanel">
+            <h2>Register</h2>
+            <form id="registerForm" class="form-grid">
+              <label>Role<select id="registerRole" required><option value="student">Student</option><option value="departmentHead">Learn & Earn Department Head</option><option value="workProvider">Work Provider</option></select></label>
+              <label>Full name<input id="registerName" required /></label>
+              <label>Email<input id="registerEmail" type="email" required /></label>
+              <label>Password<input id="registerPassword" type="password" required minlength="4" /></label>
+              <label class="span-2" id="providerOrgLabel">Organization / person providing work<input id="registerOrganization" placeholder="Required for work providers" /></label>
+              <button class="btn span-2" type="submit">Create Account</button>
+              <button class="btn secondary span-2" id="hideRegisterButton" type="button">Back to Login</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="app-shell locked" id="appShell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div>
+            <h1>Samiti Hostel Tracker</h1>
+            <p>Learn & Earn initiative</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Application sections">
+          <button class="active" data-view="dashboard" data-roles="student,departmentHead,workProvider" title="Dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 13h8V3H3v10Zm10 8h8V3h-8v18ZM3 21h8v-6H3v6Z"/></svg>
+            Dashboard
+          </button>
+          <button data-view="students" data-roles="student,departmentHead" title="Students">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Students
+          </button>
+          <button data-view="hostel" data-roles="departmentHead" title="Hostel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>
+            Hostel
+          </button>
+          <button data-view="attendance" data-roles="departmentHead" title="Attendance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="m9 16 2 2 4-5"/></svg>
+            Attendance
+          </button>
+          <button data-view="program" data-roles="departmentHead,workProvider,student" title="Learn and Earn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Learn & Earn
+          </button>
+          <button data-view="documents" data-roles="departmentHead,student" title="Documents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7M9 15h6M9 18h6"/></svg>
+            Documents
+          </button>
+          <button data-view="reports" data-roles="departmentHead,workProvider" title="Reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 16V9M12 16V5M17 16v-3"/></svg>
+            Reports
+          </button>
+        </nav>
+
+        <div class="side-summary" id="sideSummary"></div>
+        <div class="account-box">
+          <div>
+            <strong id="accountName"></strong>
+            <p class="meta" id="accountRole"></p>
+          </div>
+          <button class="btn secondary" id="logoutButton" type="button">Logout</button>
+        </div>
+      </aside>
+
+      <main>
+        <section id="dashboard" class="view active">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Operations dashboard</p>
+              <h2>Hostel, education, and work tracking in one place.</h2>
+              <p>Monitor hostel-wise participation, attendance, documents, and Learn & Earn outcomes for students staying in NGO hostels.</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn secondary" id="exportData">Export JSON</button>
+              <button class="btn warn" id="resetDemo">Reset demo</button>
+            </div>
+          </div>
+          <div class="stats" id="dashboardStats"></div>
+          <div class="grid two">
+            <div class="panel">
+              <h3>Recent Students</h3>
+              <div class="student-list" id="recentStudents"></div>
+            </div>
+            <div class="panel">
+              <h3 id="dashboardSecondaryTitle">Hostel Summary</h3>
+              <div class="record-list" id="dashboardHostels"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="students" class="view">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Student records</p>
+              <h2>Profiles and current status.</h2>
+              <p>Review student records, hostel assignment, attendance, documents, and program progress.</p>
+            </div>
+            <div class="toolbar">
+              <div class="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="studentSearch" placeholder="Search students" />
+              </div>
+            </div>
+          </div>
+          <div class="grid two" id="studentPageGrid">
+            <div class="panel" id="studentFormPanel">
+              <h3>Add Student</h3>
+              <form id="studentForm" class="form-grid">
+                <input type="hidden" id="studentId" />
+                <label>Full name<input id="name" required /></label>
+                <label>Gender<select id="gender"><option>Female</option><option>Male</option><option>Other</option></select></label>
+                <label>Date of birth<input id="dob" type="date" required /></label>
+                <label>Guardian phone<input id="guardianPhone" required /></label>
+                <label>Guardian name<input id="guardianName" required /></label>
+                <label>Village / city<input id="village" required /></label>
+                <label>Education<input id="education" placeholder="B.Com Year 2" required /></label>
+                <label>Institution<input id="institution" required /></label>
+                <label>Student status<select id="status"><option>Active</option><option>Pending</option><option>Alumni</option><option>Left Hostel</option><option>Suspended</option></select></label>
+                <label>Hostel name<select id="hostelName"></select></label>
+                <label>Learn & Earn role<input id="workRole" placeholder="Retail trainee" /></label>
+                <label>Monthly earning<input id="earning" type="number" min="0" step="500" /></label>
+                <label class="span-2">Notes<textarea id="notes" placeholder="Health, counselling, sponsor, or family notes"></textarea></label>
+                <div class="split-actions span-2">
+                  <button class="btn" type="submit">Save Student</button>
+                  <button class="btn secondary" type="button" id="clearStudentForm">Clear</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel">
+              <h3>Student Directory</h3>
+              <div class="student-list" id="studentsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="hostel" class="view">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Hostel management</p>
+              <h2>Hostel-wise Learn & Earn students.</h2>
+              <p>See each hostel and the students from that hostel who are part of the Learn & Earn initiative.</p>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom: 16px">
+            <h3>Add Hostel</h3>
+            <form id="hostelForm" class="form-grid">
+              <label>Hostel name<input id="newHostelName" required placeholder="e.g. Samiti Girls Hostel" /></label>
+              <label>Location<input id="newHostelLocation" placeholder="Area / city" /></label>
+              <label>Warden / contact person<input id="newHostelContact" placeholder="Name" /></label>
+              <label>Contact phone<input id="newHostelPhone" placeholder="Phone number" /></label>
+              <label class="span-2">Notes<textarea id="newHostelNotes" placeholder="Optional hostel notes"></textarea></label>
+              <button class="btn span-2" type="submit">Add Hostel</button>
+            </form>
+          </div>
+          <div class="grid three" id="hostelGrid"></div>
+        </section>
+
+        <section id="attendance" class="view">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Attendance</p>
+              <h2>Daily hostel and work attendance.</h2>
+              <p>Mark students present, absent, on leave, late, or at work for today's register.</p>
+            </div>
+            <div class="toolbar">
+              <input id="attendanceDate" type="date" />
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Daily Register</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Student</th><th>Hostel</th><th>Work / Training</th><th>Remark</th></tr></thead>
+                <tbody id="attendanceRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="program" class="view">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Learn & Earn</p>
+              <h2>Work offers, approvals, and applications.</h2>
+              <p>Work providers submit opportunities, the department head approves them, and students apply to approved work.</p>
+            </div>
+          </div>
+          <div class="panel" id="workProviderPanel" style="display: none; margin-bottom: 16px">
+            <h3>Submit Work Opportunity</h3>
+            <form id="workForm" class="form-grid">
+              <label>Type of work<input id="workType" required placeholder="Retail assistant, data entry, technician helper" /></label>
+              <label>Location<input id="workLocation" required placeholder="Work location" /></label>
+              <label>Payment per hour<input id="workPay" type="number" min="0" step="10" required /></label>
+              <label>Work hours<input id="workHours" required placeholder="4 pm - 8 pm, Monday to Friday" /></label>
+              <label>Seats available<input id="workSeats" type="number" min="1" step="1" required /></label>
+              <label>Contact person<input id="workContact" required /></label>
+              <label class="span-2">Requirements<textarea id="workRequirements" required placeholder="Skills, age, education, documents, safety notes"></textarea></label>
+              <label class="span-2">Work details<textarea id="workDetails" required placeholder="Describe tasks, responsibilities, rules, and payment process"></textarea></label>
+              <button class="btn span-2" type="submit">Send for Approval</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h3 id="workTableTitle">Work Opportunities</h3>
+            <div class="table-wrap">
+              <table>
+                <thead id="workTableHead"></thead>
+                <tbody id="programRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="documents" class="view">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Documents</p>
+              <h2>Checklist and missing records.</h2>
+              <p>Mark core student documents collected for each student. File upload can be added later with a backend.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Document Checklist</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Student</th><th>Aadhaar</th><th>Guardian Consent</th><th>Education Proof</th><th>Bank Details</th><th>Status</th></tr></thead>
+                <tbody id="documentRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="reports" class="view">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Reports</p>
+              <h2>Management summary.</h2>
+              <p>Use consolidated or hostel-wise snapshots for monthly review meetings and donor or sponsor updates.</p>
+            </div>
+            <div class="toolbar">
+              <select id="reportHostel"></select>
+            </div>
+          </div>
+          <div class="grid three" id="reportCards"></div>
+          <div class="panel" style="margin-top: 16px">
+            <h3>Hostel-wise Summary</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Hostel</th><th>Active Students</th><th>Learn & Earn Students</th><th>Monthly Earning</th><th>Pending Documents</th></tr></thead>
+                <tbody id="hostelReportRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel" style="margin-top: 16px">
+            <h3>Student Summary</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Education</th><th>Hostel</th><th>Program</th><th>Documents</th><th>Attendance</th></tr></thead>
+                <tbody id="reportRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const defaultHostels = [
+        { id: "hostel-1", name: "Savitribai Phule Girls Hostel", location: "Satara", contact: "Meera Tai", phone: "9876500001", notes: "" },
+        { id: "hostel-2", name: "Samiti Boys Hostel", location: "Nashik", contact: "Prakash Sir", phone: "9876500002", notes: "" },
+        { id: "hostel-3", name: "Karmaveer Study Home", location: "Kolhapur", contact: "Asha Tai", phone: "9876500003", notes: "" },
+        { id: "hostel-4", name: "Learn & Earn Transit Hostel", location: "Pune", contact: "Sanjay Sir", phone: "9876500004", notes: "" },
+      ];
+
+      const roleLabels = {
+        student: "Student",
+        departmentHead: "Learn & Earn Department Head",
+        workProvider: "Work Provider",
+      };
+
+      const defaultState = {
+        users: [
+          { id: "user-head-1", role: "departmentHead", name: "Department Head", email: "head@samiti.example", password: "demo123", organization: "Samiti" },
+          { id: "user-provider-1", role: "workProvider", name: "Bright Electricals", email: "provider@example.com", password: "demo123", organization: "Bright Electricals" },
+          { id: "user-student-1", role: "student", name: "Anjali Patil", email: "anjali@student.example", password: "demo123", studentId: "stu-1" },
+        ],
+        sessionUserId: "",
+        hostels: structuredClone(defaultHostels),
+        workOffers: [
+          {
+            id: "work-1",
+            providerUserId: "user-provider-1",
+            providerName: "Bright Electricals",
+            type: "Electrical shop assistant",
+            location: "Kolhapur market",
+            payPerHour: 90,
+            hours: "5 pm - 9 pm",
+            seats: 2,
+            contact: "Mahesh Patil",
+            requirements: "ITI electrical students preferred. Basic safety discipline required.",
+            details: "Assist with counter sales, stock arrangement, and basic wiring material handling. Payment is weekly.",
+            status: "Approved",
+            headNote: "Approved for ITI students only.",
+            createdAt: "2026-04-27",
+            applications: [{ id: "app-1", studentId: "stu-3", appliedAt: "2026-04-27", status: "Applied" }],
+          },
+        ],
+        students: [
+          {
+            id: "stu-1",
+            name: "Anjali Patil",
+            gender: "Female",
+            dob: "2005-08-12",
+            guardianName: "Sunita Patil",
+            guardianPhone: "9876543210",
+            village: "Satara",
+            education: "B.Com Year 2",
+            institution: "City Commerce College",
+            status: "Active",
+            hostel: "Savitribai Phule Girls Hostel",
+            workRole: "Accounts assistant trainee",
+            partner: "Shree Foods",
+            schedule: "4 pm - 8 pm",
+            earning: 5500,
+            progress: "Good",
+            notes: "Needs scholarship follow-up next month.",
+            documents: { aadhaar: true, consent: true, education: true, bank: false },
+          },
+          {
+            id: "stu-2",
+            name: "Meera Jadhav",
+            gender: "Female",
+            dob: "2006-02-03",
+            guardianName: "Ramesh Jadhav",
+            guardianPhone: "9822011223",
+            village: "Nashik",
+            education: "12th Science",
+            institution: "Municipal Junior College",
+            status: "Pending",
+            hostel: "Learn & Earn Transit Hostel",
+            workRole: "Computer basics trainee",
+            partner: "Samiti Skills Lab",
+            schedule: "2 pm - 5 pm",
+            earning: 0,
+            progress: "Training",
+            notes: "Guardian consent pending.",
+            documents: { aadhaar: true, consent: false, education: true, bank: false },
+          },
+          {
+            id: "stu-3",
+            name: "Pooja Shinde",
+            gender: "Female",
+            dob: "2004-11-29",
+            guardianName: "Asha Shinde",
+            guardianPhone: "9765432101",
+            village: "Kolhapur",
+            education: "ITI Electrical",
+            institution: "Govt ITI",
+            status: "Active",
+            hostel: "Samiti Boys Hostel",
+            workRole: "Electrical shop assistant",
+            partner: "Bright Electricals",
+            schedule: "5 pm - 9 pm",
+            earning: 7000,
+            progress: "Needs review",
+            notes: "Late returns twice this week.",
+            documents: { aadhaar: true, consent: true, education: true, bank: true },
+          },
+        ],
+        attendance: {},
+      };
+
+      const storeKey = "samitiHostelTracker";
+      let state = loadState();
+
+      function loadState() {
+        const saved = localStorage.getItem(storeKey);
+        return normalizeState(saved ? JSON.parse(saved) : structuredClone(defaultState));
+      }
+
+      function normalizeState(nextState) {
+        nextState.users ||= structuredClone(defaultState.users);
+        nextState.sessionUserId ||= "";
+        nextState.hostels = (nextState.hostels || defaultHostels).map((hostel) => (typeof hostel === "string" ? { id: `hostel-${Date.now()}-${hostel.length}`, name: hostel, location: "", contact: "", phone: "", notes: "" } : hostel));
+        nextState.workOffers = (nextState.workOffers || structuredClone(defaultState.workOffers)).map((offer) => {
+          offer.applications ||= [];
+          offer.status ||= "Pending";
+          return offer;
+        });
+        nextState.students = (nextState.students || []).map((student) => {
+          if (!student.hostel && student.room) {
+            student.hostel = roomToHostel(student.room);
+          }
+          if (student.status === "Admission Pending") {
+            student.status = "Pending";
+          }
+          delete student.room;
+          delete student.bed;
+          return student;
+        });
+        nextState.attendance ||= {};
+        return nextState;
+      }
+
+      function currentUser() {
+        return state.users.find((user) => user.id === state.sessionUserId) || null;
+      }
+
+      function currentRole() {
+        return currentUser()?.role || "";
+      }
+
+      function canAccess(viewId) {
+        const button = document.querySelector(`[data-view="${viewId}"]`);
+        return button ? button.dataset.roles.split(",").includes(currentRole()) : false;
+      }
+
+      function roleStudents(students = state.students) {
+        const user = currentUser();
+        if (!user) return [];
+        if (user.role === "student") return students.filter((student) => student.id === user.studentId);
+        if (user.role === "workProvider") return students.filter((student) => student.partner === user.organization || student.providerUserId === user.id);
+        return students;
+      }
+
+      function roleWorkOffers() {
+        const user = currentUser();
+        if (!user) return [];
+        if (user.role === "student") return state.workOffers.filter((offer) => offer.status === "Approved");
+        if (user.role === "workProvider") return state.workOffers.filter((offer) => offer.providerUserId === user.id || offer.providerName === user.organization);
+        return state.workOffers;
+      }
+
+      function applicationStudent(application) {
+        return state.students.find((student) => student.id === application.studentId);
+      }
+
+      function currentStudent() {
+        const user = currentUser();
+        return user?.studentId ? state.students.find((student) => student.id === user.studentId) : null;
+      }
+
+      function roomToHostel(room) {
+        if (String(room).startsWith("A")) return "Savitribai Phule Girls Hostel";
+        if (String(room).startsWith("B")) return "Samiti Boys Hostel";
+        if (String(room).startsWith("C")) return "Karmaveer Study Home";
+        return "Learn & Earn Transit Hostel";
+      }
+
+      function saveState() {
+        localStorage.setItem(storeKey, JSON.stringify(state));
+        renderAll();
+      }
+
+      function today() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function initials(name) {
+        return name
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((part) => part[0].toUpperCase())
+          .join("");
+      }
+
+      function documentScore(student) {
+        const docs = student.documents || {};
+        return Object.values(docs).filter(Boolean).length;
+      }
+
+      function documentStatus(student) {
+        const score = documentScore(student);
+        return score === 4 ? "Complete" : `${4 - score} missing`;
+      }
+
+      function attendanceFor(studentId, date = document.getElementById("attendanceDate")?.value || today()) {
+        state.attendance[date] ||= {};
+        state.attendance[date][studentId] ||= { hostel: "Present", work: "Attended", remark: "" };
+        return state.attendance[date][studentId];
+      }
+
+      function statusTag(status) {
+        const cls = status === "Active" ? "good" : status.includes("Pending") ? "warn" : status === "Suspended" ? "danger" : "brand";
+        return `<span class="tag ${cls}">${status}</span>`;
+      }
+
+      function toast(message) {
+        const el = document.getElementById("toast");
+        el.textContent = message;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function renderAuth() {
+        const user = currentUser();
+        document.getElementById("authScreen").style.display = user ? "none" : "grid";
+        document.getElementById("appShell").classList.toggle("locked", !user);
+        if (!user) return;
+
+        document.getElementById("accountName").textContent = user.name;
+        document.getElementById("accountRole").textContent = roleLabels[user.role];
+        document.querySelectorAll("[data-view]").forEach((button) => {
+          const allowed = button.dataset.roles.split(",").includes(user.role);
+          button.style.display = allowed ? "flex" : "none";
+        });
+
+        const activeButton = document.querySelector("[data-view].active");
+        if (!activeButton || activeButton.style.display === "none") {
+          const firstAllowed = [...document.querySelectorAll("[data-view]")].find((button) => button.style.display !== "none");
+          if (firstAllowed) showView(firstAllowed.dataset.view);
+        }
+      }
+
+      function showView(viewId) {
+        if (!canAccess(viewId)) return;
+        document.querySelectorAll("[data-view]").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((item) => item.classList.remove("active"));
+        const button = document.querySelector(`[data-view="${viewId}"]`);
+        if (button) button.classList.add("active");
+        document.getElementById(viewId).classList.add("active");
+      }
+
+      function renderAll() {
+        renderAuth();
+        if (!currentUser()) return;
+        renderSideSummary();
+        renderDashboard();
+        renderStudents();
+        renderHostel();
+        renderAttendance();
+        renderProgram();
+        renderDocuments();
+        renderReports();
+        populateHostelOptions();
+      }
+
+      function activeStudents() {
+        return roleStudents(state.students).filter((student) => student.status === "Active");
+      }
+
+      function learnEarnStudents(students = state.students) {
+        return students.filter((student) => student.workRole && student.workRole.trim());
+      }
+
+      function knownHostels() {
+        const baseHostels = currentRole() === "departmentHead" ? state.hostels.map((hostel) => hostel.name) : [];
+        return [...new Set([...baseHostels, ...roleStudents(state.students).map((student) => student.hostel).filter(Boolean)])];
+      }
+
+      function allHostelNames() {
+        return [...new Set([...state.hostels.map((hostel) => hostel.name), ...state.students.map((student) => student.hostel).filter(Boolean)])];
+      }
+
+      function studentsInHostel(hostelName, students = state.students) {
+        return students.filter((student) => student.hostel === hostelName);
+      }
+
+      function renderSideSummary() {
+        const earning = activeStudents().reduce((total, student) => total + Number(student.earning || 0), 0);
+        document.getElementById("sideSummary").innerHTML = `
+          <div class="metric"><span>Active students</span><strong>${activeStudents().length}</strong></div>
+          <div class="metric"><span>Hostels tracked</span><strong>${knownHostels().length}</strong></div>
+          <div class="metric"><span>Learn & Earn</span><strong>${learnEarnStudents(activeStudents()).length}</strong></div>
+          <div class="metric"><span>Monthly earnings</span><strong>Rs ${earning.toLocaleString("en-IN")}</strong></div>
+        `;
+      }
+
+      function renderDashboard() {
+        const visibleStudents = roleStudents(state.students);
+        const active = activeStudents().length;
+        const earning = activeStudents().reduce((total, student) => total + Number(student.earning || 0), 0);
+        document.getElementById("dashboardStats").innerHTML = [
+          ["Students", visibleStudents.length],
+          ["Active residents", active],
+          ["Hostels tracked", knownHostels().length],
+          ["Learn & Earn students", learnEarnStudents(activeStudents()).length],
+          ["Monthly earning", `Rs ${earning.toLocaleString("en-IN")}`],
+        ]
+          .map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`)
+          .join("");
+
+        document.getElementById("recentStudents").innerHTML = state.students
+          .filter((student) => visibleStudents.includes(student))
+          .slice()
+          .reverse()
+          .slice(0, 4)
+          .map(studentCard)
+          .join("");
+
+        const secondaryTitle = document.getElementById("dashboardSecondaryTitle");
+        if (currentRole() === "student") {
+          secondaryTitle.textContent = "Available Approved Work";
+          document.getElementById("dashboardHostels").innerHTML =
+            roleWorkOffers().length
+              ? roleWorkOffers()
+                  .slice(0, 4)
+                  .map((offer) => `<div class="card room"><strong>${offer.type}</strong><p class="meta">${offer.providerName} - ${offer.location}<br />Rs ${Number(offer.payPerHour || 0).toLocaleString("en-IN")} per hour</p></div>`)
+                  .join("")
+              : `<div class="empty">No approved work is available right now.</div>`;
+        } else if (currentRole() === "workProvider") {
+          secondaryTitle.textContent = "Your Work Offers";
+          document.getElementById("dashboardHostels").innerHTML =
+            roleWorkOffers().length
+              ? roleWorkOffers().map((offer) => `<div class="card room"><strong>${offer.type}</strong><p class="meta">${offer.status} - ${offer.applications.length} applications</p></div>`).join("")
+              : `<div class="empty">No work offers submitted yet.</div>`;
+        } else {
+          secondaryTitle.textContent = "Hostel Summary";
+          document.getElementById("dashboardHostels").innerHTML = knownHostels()
+            .map((hostel) => {
+              const hostelStudents = studentsInHostel(hostel, activeStudents());
+              return `<div class="card room"><strong>${hostel}</strong><p class="meta">${hostelStudents.length} active students, ${learnEarnStudents(hostelStudents).length} in Learn & Earn</p></div>`;
+            })
+            .join("");
+        }
+      }
+
+      function studentCard(student) {
+        return `
+          <article class="card student-card">
+            <div class="avatar">${initials(student.name)}</div>
+            <div>
+              <h4>${student.name}</h4>
+              <p class="meta">${student.education} at ${student.institution}<br />${student.hostel || "Hostel not assigned"}</p>
+              <div class="tags">
+                ${statusTag(student.status)}
+                <span class="tag brand">${student.workRole || "No work role"}</span>
+                <span class="tag ${documentScore(student) === 4 ? "good" : "warn"}">${documentStatus(student)}</span>
+              </div>
+              <div class="actions">
+                <button class="mini-btn" data-edit="${student.id}">Edit</button>
+                ${currentRole() === "departmentHead" ? `<button class="mini-btn danger" data-delete="${student.id}">Delete</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderStudents() {
+        const showForm = currentRole() === "student";
+        document.getElementById("studentFormPanel").style.display = showForm ? "block" : "none";
+        document.getElementById("studentPageGrid").classList.toggle("two", showForm);
+        const query = document.getElementById("studentSearch")?.value?.toLowerCase() || "";
+        const filtered = roleStudents(state.students).filter((student) => [student.name, student.education, student.institution, student.village, student.status, student.workRole, student.hostel].join(" ").toLowerCase().includes(query));
+        document.getElementById("studentsList").innerHTML = filtered.length
+          ? filtered.map(studentCard).join("")
+          : `<div class="empty">No matching students.</div>`;
+      }
+
+      function renderHostel() {
+        document.getElementById("hostelGrid").innerHTML = knownHostels()
+          .map((hostel) => {
+            const hostelStudents = studentsInHostel(hostel, activeStudents());
+            const initiativeStudents = learnEarnStudents(hostelStudents);
+            const hostelInfo = state.hostels.find((item) => item.name === hostel);
+            return `
+              <article class="card room">
+                <div class="room-head">
+                  <h4>${hostel}</h4>
+                  <span class="tag brand">${initiativeStudents.length} Learn & Earn</span>
+                </div>
+                <p class="meta">${[hostelInfo?.location, hostelInfo?.contact, hostelInfo?.phone].filter(Boolean).join(" - ") || "Hostel details not added"}</p>
+                <div class="record-list" style="margin-top: 12px">
+                  ${
+                    initiativeStudents.length
+                      ? initiativeStudents
+                          .map(
+                            (student) => `
+                              <div>
+                                <strong>${student.name}</strong>
+                                <p class="meta">${student.workRole} - ${student.education}<br />Rs ${Number(student.earning || 0).toLocaleString("en-IN")} monthly</p>
+                              </div>
+                            `,
+                          )
+                          .join("")
+                      : `<div class="empty">No active Learn & Earn students in this hostel.</div>`
+                  }
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderAttendance() {
+        const dateInput = document.getElementById("attendanceDate");
+        if (!dateInput.value) dateInput.value = today();
+        document.getElementById("attendanceRows").innerHTML = activeStudents()
+          .map((student) => {
+            const record = attendanceFor(student.id, dateInput.value);
+            return `
+              <tr>
+                <td><strong>${student.name}</strong><br /><span class="meta">${student.hostel || "Hostel not assigned"}</span></td>
+                <td>${selectHtml("hostel", student.id, ["Present", "Absent", "On Leave", "Late"], record.hostel)}</td>
+                <td>${selectHtml("work", student.id, ["Attended", "Missed", "Training", "Off Day"], record.work)}</td>
+                <td><input data-remark="${student.id}" value="${record.remark || ""}" placeholder="Optional note" /></td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function selectHtml(kind, studentId, values, current) {
+        return `<select data-attendance="${studentId}" data-kind="${kind}">${values
+          .map((value) => `<option ${value === current ? "selected" : ""}>${value}</option>`)
+          .join("")}</select>`;
+      }
+
+      function renderProgram() {
+        const role = currentRole();
+        document.getElementById("workProviderPanel").style.display = role === "workProvider" ? "block" : "none";
+        if (role === "student") {
+          renderStudentWorkOffers();
+        } else if (role === "workProvider") {
+          renderProviderWorkOffers();
+        } else {
+          renderHeadWorkOffers();
+        }
+      }
+
+      function renderStudentWorkOffers() {
+        const student = currentStudent();
+        document.getElementById("workTableTitle").textContent = "Approved Work Available";
+        document.getElementById("workTableHead").innerHTML = `<tr><th>Work</th><th>Location</th><th>Payment</th><th>Hours</th><th>Provider</th><th>Action</th></tr>`;
+        document.getElementById("programRows").innerHTML =
+          roleWorkOffers()
+            .map((offer) => {
+              const alreadyApplied = offer.applications.some((application) => application.studentId === student?.id);
+              return `
+              <tr>
+                <td><strong>${offer.type}</strong><br /><span class="meta">${offer.details}</span></td>
+                <td>${offer.location}</td>
+                <td>Rs ${Number(offer.payPerHour || 0).toLocaleString("en-IN")} / hour</td>
+                <td>${offer.hours}<br /><span class="meta">${offer.seats} seats</span></td>
+                <td>${offer.providerName}<br /><span class="meta">${offer.contact}</span></td>
+                <td>${alreadyApplied ? `<span class="tag good">Applied</span>` : `<button class="mini-btn" data-apply-work="${offer.id}">Apply</button>`}</td>
+              </tr>
+            `;
+            })
+            .join("") || `<tr><td colspan="6">No approved work is available right now.</td></tr>`;
+      }
+
+      function renderProviderWorkOffers() {
+        document.getElementById("workTableTitle").textContent = "Submitted Work and Student Applications";
+        document.getElementById("workTableHead").innerHTML = `<tr><th>Work</th><th>Details</th><th>Status</th><th>Applications</th><th>Head Note</th></tr>`;
+        document.getElementById("programRows").innerHTML =
+          roleWorkOffers()
+            .map((offer) => `
+              <tr>
+                <td><strong>${offer.type}</strong><br /><span class="meta">${offer.location}</span></td>
+                <td>Rs ${Number(offer.payPerHour || 0).toLocaleString("en-IN")} / hour<br /><span class="meta">${offer.hours}, ${offer.seats} seats<br />${offer.requirements}</span></td>
+                <td>${workStatusTag(offer.status)}</td>
+                <td>${applicationList(offer)}</td>
+                <td>${offer.headNote || "Not reviewed yet"}</td>
+              </tr>
+            `)
+            .join("") || `<tr><td colspan="5">No work offers submitted yet.</td></tr>`;
+      }
+
+      function renderHeadWorkOffers() {
+        document.getElementById("workTableTitle").textContent = "Work Approval Queue and Applications";
+        document.getElementById("workTableHead").innerHTML = `<tr><th>Provider</th><th>Work Details</th><th>Payment</th><th>Status</th><th>Applications</th><th>Action</th></tr>`;
+        document.getElementById("programRows").innerHTML =
+          roleWorkOffers()
+            .map((offer) => `
+              <tr>
+                <td><strong>${offer.providerName}</strong><br /><span class="meta">${offer.contact}</span></td>
+                <td><strong>${offer.type}</strong><br />${offer.location}<br /><span class="meta">${offer.details}<br />Requirements: ${offer.requirements}</span></td>
+                <td>Rs ${Number(offer.payPerHour || 0).toLocaleString("en-IN")} / hour<br /><span class="meta">${offer.hours}, ${offer.seats} seats</span></td>
+                <td>${workStatusTag(offer.status)}<br /><span class="meta">${offer.headNote || ""}</span></td>
+                <td>${applicationList(offer)}</td>
+                <td>
+                  <button class="mini-btn" data-work-action="approve" data-work-id="${offer.id}">Approve</button>
+                  <button class="mini-btn danger" data-work-action="reject" data-work-id="${offer.id}">Reject</button>
+                </td>
+              </tr>
+            `)
+            .join("") || `<tr><td colspan="6">No work offers submitted yet.</td></tr>`;
+      }
+
+      function workStatusTag(status) {
+        const cls = status === "Approved" ? "good" : status === "Rejected" ? "danger" : "warn";
+        return `<span class="tag ${cls}">${status}</span>`;
+      }
+
+      function applicationList(offer) {
+        return offer.applications.length
+          ? offer.applications
+              .map((application) => {
+                const student = applicationStudent(application);
+                return `<div><strong>${student?.name || "Unknown student"}</strong><br /><span class="meta">${student?.education || ""} - ${student?.hostel || ""}<br />${application.status}</span></div>`;
+              })
+              .join("")
+          : "No applications yet";
+      }
+
+      function renderDocuments() {
+        const canEditDocuments = currentRole() === "departmentHead";
+        document.getElementById("documentRows").innerHTML = roleStudents(state.students)
+          .map(
+            (student) => `
+              <tr>
+                <td><strong>${student.name}</strong><br /><span class="meta">${student.status}</span></td>
+                ${["aadhaar", "consent", "education", "bank"].map((doc) => `<td><input type="checkbox" data-doc="${student.id}" data-field="${doc}" ${student.documents?.[doc] ? "checked" : ""} ${canEditDocuments ? "" : "disabled"} /></td>`).join("")}
+                <td><span class="tag ${documentScore(student) === 4 ? "good" : "warn"}">${documentStatus(student)}</span></td>
+              </tr>
+            `,
+          )
+          .join("");
+      }
+
+      function renderReports() {
+        populateReportHostelOptions();
+        const selectedHostel = document.getElementById("reportHostel")?.value || "all";
+        const accessibleStudents = roleStudents(state.students);
+        const reportStudents = selectedHostel === "all" ? accessibleStudents : studentsInHostel(selectedHostel, accessibleStudents);
+        const active = reportStudents.filter((student) => student.status === "Active");
+        const earning = active.reduce((total, student) => total + Number(student.earning || 0), 0);
+        const missingDocs = reportStudents.filter((student) => documentScore(student) < 4).length;
+        const todayAttendance = state.attendance[document.getElementById("attendanceDate")?.value || today()] || {};
+        const reportStudentIds = new Set(reportStudents.map((student) => student.id));
+        const absent = Object.entries(todayAttendance).filter(([studentId, record]) => reportStudentIds.has(studentId) && record.hostel === "Absent").length;
+        document.getElementById("reportCards").innerHTML = [
+          ["Active residents", active.length],
+          ["Average earning", active.length ? `Rs ${Math.round(earning / active.length).toLocaleString("en-IN")}` : "Rs 0"],
+          ["Missing document files", missingDocs],
+          ["Absent today", absent],
+          ["Program placements", learnEarnStudents(reportStudents).length],
+          ["Pending records", reportStudents.filter((student) => student.status === "Pending").length],
+        ]
+          .map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`)
+          .join("");
+
+        document.getElementById("hostelReportRows").innerHTML = knownHostels()
+          .filter((hostel) => selectedHostel === "all" || hostel === selectedHostel)
+          .map((hostel) => {
+            const hostelStudents = studentsInHostel(hostel);
+            const hostelActive = hostelStudents.filter((student) => student.status === "Active");
+            const hostelEarning = hostelActive.reduce((total, student) => total + Number(student.earning || 0), 0);
+            return `
+              <tr>
+                <td><strong>${hostel}</strong></td>
+                <td>${hostelActive.length}</td>
+                <td>${learnEarnStudents(hostelStudents).length}</td>
+                <td>Rs ${hostelEarning.toLocaleString("en-IN")}</td>
+                <td>${hostelStudents.filter((student) => documentScore(student) < 4).length}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        document.getElementById("reportRows").innerHTML = reportStudents
+          .map((student) => {
+            const attendance = attendanceFor(student.id);
+            return `
+              <tr>
+                <td><strong>${student.name}</strong></td>
+                <td>${student.education}</td>
+                <td>${student.hostel || "Not assigned"}</td>
+                <td>${student.workRole || "Not assigned"}<br /><span class="meta">Rs ${Number(student.earning || 0).toLocaleString("en-IN")}</span></td>
+                <td>${documentStatus(student)}</td>
+                <td>${attendance.hostel} / ${attendance.work}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function populateHostelOptions() {
+        const hostelSelect = document.getElementById("hostelName");
+        const currentHostel = hostelSelect.value;
+        hostelSelect.innerHTML = `<option value="">Not assigned</option>${allHostelNames().map((hostel) => `<option value="${hostel}">${hostel}</option>`).join("")}`;
+        hostelSelect.value = currentHostel;
+      }
+
+      function populateReportHostelOptions() {
+        const reportSelect = document.getElementById("reportHostel");
+        const currentHostel = reportSelect.value || "all";
+        reportSelect.innerHTML = `<option value="all">Consolidated report</option>${knownHostels().map((hostel) => `<option value="${hostel}">${hostel}</option>`).join("")}`;
+        reportSelect.value = currentHostel;
+      }
+
+      function fillStudentForm(student) {
+        for (const field of ["id", "name", "gender", "dob", "guardianName", "guardianPhone", "village", "education", "institution", "status", "hostel", "workRole", "earning", "notes"]) {
+          const id = field === "id" ? "studentId" : field;
+          const inputId = field === "hostel" ? "hostelName" : id;
+          const input = document.getElementById(inputId);
+          if (input) input.value = student[field] || "";
+        }
+        document.querySelector('[data-view="students"]').click();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function clearStudentForm() {
+        document.getElementById("studentForm").reset();
+        document.getElementById("studentId").value = "";
+      }
+
+      document.querySelectorAll("[data-view]").forEach((button) => {
+        button.addEventListener("click", () => {
+          showView(button.dataset.view);
+        });
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const password = document.getElementById("loginPassword").value;
+        const user = state.users.find((item) => item.email.toLowerCase() === email && item.password === password);
+        if (!user) {
+          toast("Invalid email or password.");
+          return;
+        }
+        state.sessionUserId = user.id;
+        saveState();
+        toast("Logged in.");
+      });
+
+      document.getElementById("showRegisterButton").addEventListener("click", () => {
+        document.getElementById("authForms").classList.add("registering");
+        document.getElementById("registerPanel").classList.add("open");
+        document.getElementById("registerName").focus();
+      });
+
+      document.getElementById("hideRegisterButton").addEventListener("click", () => {
+        document.getElementById("authForms").classList.remove("registering");
+        document.getElementById("registerPanel").classList.remove("open");
+        document.getElementById("loginEmail").focus();
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const role = document.getElementById("registerRole").value;
+        const name = document.getElementById("registerName").value.trim();
+        const email = document.getElementById("registerEmail").value.trim().toLowerCase();
+        const password = document.getElementById("registerPassword").value;
+        const organization = document.getElementById("registerOrganization").value.trim();
+
+        if (state.users.some((user) => user.email.toLowerCase() === email)) {
+          toast("An account with this email already exists.");
+          return;
+        }
+        if (role === "workProvider" && !organization) {
+          toast("Organization or person name is required for work providers.");
+          return;
+        }
+
+        const user = { id: `user-${Date.now()}`, role, name, email, password, organization };
+        if (role === "student") {
+          const studentId = `stu-${Date.now()}`;
+          user.studentId = studentId;
+          state.students.push({
+            id: studentId,
+            name,
+            gender: "Female",
+            dob: "",
+            guardianName: "",
+            guardianPhone: "",
+            village: "",
+            education: "",
+            institution: "",
+            status: "Active",
+            hostel: "",
+            workRole: "",
+            partner: "",
+            schedule: "",
+            earning: 0,
+            progress: "Training",
+            notes: "",
+            documents: { aadhaar: false, consent: false, education: false, bank: false },
+          });
+        }
+        state.users.push(user);
+        state.sessionUserId = user.id;
+        saveState();
+        event.target.reset();
+        document.getElementById("authForms").classList.remove("registering");
+        document.getElementById("registerPanel").classList.remove("open");
+        toast("Account created.");
+      });
+
+      document.getElementById("logoutButton").addEventListener("click", () => {
+        state.sessionUserId = "";
+        localStorage.setItem(storeKey, JSON.stringify(state));
+        renderAll();
+      });
+
+      document.getElementById("hostelForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.getElementById("newHostelName").value.trim();
+        if (!name) return;
+        if (allHostelNames().some((hostel) => hostel.toLowerCase() === name.toLowerCase())) {
+          toast("This hostel already exists.");
+          return;
+        }
+        state.hostels.push({
+          id: `hostel-${Date.now()}`,
+          name,
+          location: document.getElementById("newHostelLocation").value.trim(),
+          contact: document.getElementById("newHostelContact").value.trim(),
+          phone: document.getElementById("newHostelPhone").value.trim(),
+          notes: document.getElementById("newHostelNotes").value.trim(),
+        });
+        event.target.reset();
+        saveState();
+        toast("Hostel added.");
+      });
+
+      document.getElementById("workForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const user = currentUser();
+        if (!user || user.role !== "workProvider") return;
+        state.workOffers.push({
+          id: `work-${Date.now()}`,
+          providerUserId: user.id,
+          providerName: user.organization || user.name,
+          type: document.getElementById("workType").value.trim(),
+          location: document.getElementById("workLocation").value.trim(),
+          payPerHour: Number(document.getElementById("workPay").value || 0),
+          hours: document.getElementById("workHours").value.trim(),
+          seats: Number(document.getElementById("workSeats").value || 1),
+          contact: document.getElementById("workContact").value.trim(),
+          requirements: document.getElementById("workRequirements").value.trim(),
+          details: document.getElementById("workDetails").value.trim(),
+          status: "Pending",
+          headNote: "",
+          createdAt: today(),
+          applications: [],
+        });
+        event.target.reset();
+        saveState();
+        toast("Work sent to department head for approval.");
+      });
+
+      document.getElementById("studentForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const fields = ["name", "gender", "dob", "guardianName", "guardianPhone", "village", "education", "institution", "status", "workRole", "earning", "notes"];
+        const student = {};
+        fields.forEach((field) => {
+          student[field] = document.getElementById(field).value.trim();
+        });
+        student.hostel = document.getElementById("hostelName").value.trim();
+        student.earning = Number(student.earning || 0);
+        const id = document.getElementById("studentId").value || `stu-${Date.now()}`;
+        const existing = state.students.find((item) => item.id === id);
+        const documents = existing?.documents || { aadhaar: false, consent: false, education: false, bank: false };
+        const program = existing ? { partner: existing.partner, schedule: existing.schedule, progress: existing.progress } : { partner: "", schedule: "", progress: "Training" };
+        const nextStudent = { ...existing, ...student, ...program, id, documents };
+        if (existing) {
+          Object.assign(existing, nextStudent);
+        } else {
+          state.students.push(nextStudent);
+        }
+        clearStudentForm();
+        saveState();
+        toast("Student record saved.");
+      });
+
+      document.getElementById("clearStudentForm").addEventListener("click", clearStudentForm);
+      document.getElementById("studentSearch").addEventListener("input", renderStudents);
+      document.getElementById("attendanceDate").addEventListener("change", renderAll);
+      document.getElementById("reportHostel").addEventListener("change", renderReports);
+
+      document.body.addEventListener("click", (event) => {
+        const editId = event.target.dataset.edit;
+        const deleteId = event.target.dataset.delete;
+        const applyWorkId = event.target.dataset.applyWork;
+        const workAction = event.target.dataset.workAction;
+        if (editId) fillStudentForm(state.students.find((student) => student.id === editId));
+        if (deleteId && confirm("Delete this student record?")) {
+          state.students = state.students.filter((student) => student.id !== deleteId);
+          saveState();
+          toast("Student deleted.");
+        }
+        if (applyWorkId) {
+          const student = currentStudent();
+          const offer = state.workOffers.find((item) => item.id === applyWorkId);
+          if (student && offer && !offer.applications.some((application) => application.studentId === student.id)) {
+            offer.applications.push({ id: `app-${Date.now()}`, studentId: student.id, appliedAt: today(), status: "Applied" });
+            saveState();
+            toast("Application sent to department head and work provider.");
+          }
+        }
+        if (workAction) {
+          const offer = state.workOffers.find((item) => item.id === event.target.dataset.workId);
+          if (!offer || currentRole() !== "departmentHead") return;
+          const note = prompt(workAction === "approve" ? "Approval note after cross-check:" : "Rejection reason:");
+          offer.status = workAction === "approve" ? "Approved" : "Rejected";
+          offer.headNote = note || "";
+          saveState();
+          toast(workAction === "approve" ? "Work approved and sent to student dashboards." : "Work rejected.");
+        }
+      });
+
+      document.body.addEventListener("change", (event) => {
+        const docId = event.target.dataset.doc;
+        const attendanceId = event.target.dataset.attendance;
+        const programId = event.target.dataset.program;
+        if (docId) {
+          const student = state.students.find((item) => item.id === docId);
+          student.documents ||= {};
+          student.documents[event.target.dataset.field] = event.target.checked;
+          saveState();
+        }
+        if (attendanceId) {
+          const record = attendanceFor(attendanceId);
+          record[event.target.dataset.kind] = event.target.value;
+          saveState();
+        }
+        if (programId) {
+          const student = state.students.find((item) => item.id === programId);
+          const field = event.target.dataset.field;
+          student[field] = field === "earning" ? Number(event.target.value || 0) : event.target.value;
+          saveState();
+        }
+      });
+
+      document.body.addEventListener("input", (event) => {
+        const remarkId = event.target.dataset.remark;
+        const programId = event.target.dataset.program;
+        if (remarkId) {
+          attendanceFor(remarkId).remark = event.target.value;
+          localStorage.setItem(storeKey, JSON.stringify(state));
+        }
+        if (programId) {
+          const student = state.students.find((item) => item.id === programId);
+          const field = event.target.dataset.field;
+          student[field] = field === "earning" ? Number(event.target.value || 0) : event.target.value;
+          localStorage.setItem(storeKey, JSON.stringify(state));
+          renderSideSummary();
+        }
+      });
+
+      document.getElementById("exportData").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "samiti-hostel-tracker-data.json";
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("resetDemo").addEventListener("click", () => {
+        if (confirm("Reset all local demo data?")) {
+          state = structuredClone(defaultState);
+          localStorage.setItem(storeKey, JSON.stringify(state));
+          renderAll();
+          toast("Demo data reset.");
+        }
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>
